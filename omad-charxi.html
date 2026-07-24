@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Omad Charxi — Tasodifiy tanlagich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0c0818;
+    --bg-deep-2:#150e28;
+    --panel:#1c1533;
+    --panel-2:#241c3d;
+    --line: rgba(255,255,255,0.08);
+    --text: #f3f0ff;
+    --text-dim: #a79fc4;
+    --gold: #f5b942;
+    --gold-2: #f2874b;
+    --violet: #8b5cf6;
+    --violet-2: #6d28d9;
+    --teal: #2dd4bf;
+    --item-h: 84px;
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 900px 500px at 20% -10%, rgba(139,92,246,0.25), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(45,212,191,0.12), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 50% 120%, rgba(245,185,66,0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg-deep), var(--bg-deep-2));
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 32px 16px 60px;
+    overflow-x:hidden;
+  }
+
+  /* ---------- header ---------- */
+  .app-header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 30px;
+    position:relative;
+    width:100%;
+    max-width: 640px;
+    justify-content:center;
+  }
+  .app-header .dot{
+    width:9px;height:9px;border-radius:50%;
+    background: var(--gold);
+    box-shadow: 0 0 12px 3px rgba(245,185,66,0.7);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseDot{ 0%,100%{ opacity:1; transform:scale(1);} 50%{opacity:.55; transform:scale(0.8);} }
+  .app-header h1{
+    font-family:'Sora', sans-serif;
+    font-weight:800;
+    font-size: 26px;
+    letter-spacing: 0.3px;
+    margin:0;
+    background: linear-gradient(90deg, #fff, #cabdfa 60%, var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .ring-mark{
+    width:26px;height:26px;
+    border-radius:50%;
+    border: 3px solid transparent;
+    border-top-color: var(--gold);
+    border-right-color: var(--violet);
+    animation: spinMark 3.4s linear infinite;
+    flex-shrink:0;
+  }
+  @keyframes spinMark{ to{ transform: rotate(360deg);} }
+
+  .header-actions{
+    position:absolute;
+    right:0;
+    top:50%;
+    transform:translateY(-50%);
+    display:flex;
+    gap:8px;
+  }
+  .icon-btn{
+    width:38px;height:38px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-dim);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition: all .18s ease;
+  }
+  .icon-btn:hover{ background: rgba(255,255,255,0.09); color:var(--text); border-color: rgba(255,255,255,0.18); }
+  .icon-btn.muted{ color: var(--gold); }
+  .icon-btn svg{ width:18px;height:18px; }
+
+  .subtitle{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:14px;
+    margin: -18px 0 30px;
+    max-width: 420px;
+  }
+
+  /* ---------- reel ---------- */
+  .reel-wrap{
+    position:relative;
+    width: 100%;
+    max-width: 460px;
+  }
+  .reel-viewport{
+    position:relative;
+    height: calc(var(--item-h) * 5);
+    overflow:hidden;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  }
+  .reel-track{
+    position:absolute;
+    top:0; left:0; right:0;
+    will-change: transform;
+  }
+  .reel-item{
+    height: var(--item-h);
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding: 0 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.045);
+  }
+  .avatar{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    color: #1a1225;
+    flex-shrink:0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  .reel-item .name{
+    font-family:'Sora', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    color: var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .reel-item .spark{
+    margin-left:auto;
+    color: rgba(255,255,255,0.25);
+    font-size:16px;
+    flex-shrink:0;
+  }
+
+  .center-frame{
+    position:absolute;
+    left:8px; right:8px;
+    top: calc(var(--item-h) * 2);
+    height: var(--item-h);
+    border-radius: 16px;
+    border: 1.5px solid rgba(245,185,66,0.5);
+    box-shadow: 0 0 0 1px rgba(245,185,66,0.12), 0 0 24px rgba(245,185,66,0.18);
+    pointer-events:none;
+    transition: box-shadow .3s ease, border-color .3s ease;
+  }
+  .center-frame.win{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(245,185,66,0.35), 0 0 40px rgba(245,185,66,0.55);
+  }
+  .arrow{
+    position:absolute;
+    top: calc(var(--item-h) * 2.5 - 9px);
+    width:0;height:0;
+    filter: drop-shadow(0 0 6px rgba(245,185,66,0.7));
+  }
+  .arrow.left{ left:-9px; border-top:9px solid transparent; border-bottom:9px solid transparent; border-left:11px solid var(--gold); }
+  .arrow.right{ right:-9px; border-top:9px solid transparent; border-bottom:9px solid transparent; border-right:11px solid var(--gold); }
+
+  .empty-msg{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center; padding: 0 30px;
+    color: var(--text-dim); font-size:14px;
+  }
+
+  /* ---------- spin button ---------- */
+  .spin-btn{
+    margin-top: 26px;
+    width:100%;
+    max-width: 460px;
+    padding: 17px 0;
+    border-radius: 16px;
+    border:none;
+    cursor:pointer;
+    font-family:'Sora', sans-serif;
+    font-weight:700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    color: #221407;
+    background: linear-gradient(90deg, var(--gold), var(--gold-2));
+    box-shadow: 0 14px 30px -10px rgba(245,185,66,0.55);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  .spin-btn:hover:not(:disabled){ transform: translateY(-2px); box-shadow: 0 18px 34px -8px rgba(245,185,66,0.65); }
+  .spin-btn:active:not(:disabled){ transform: translateY(0px) scale(0.99); }
+  .spin-btn:disabled{ filter: grayscale(0.5) brightness(0.75); cursor:not-allowed; box-shadow:none; }
+
+  .hint{
+    margin-top:12px;
+    font-size:13px;
+    color: var(--text-dim);
+    text-align:center;
+    min-height: 18px;
+  }
+
+  /* ---------- admin overlay ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(6,4,14,0.72);
+    backdrop-filter: blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    z-index: 50;
+    opacity:0; pointer-events:none;
+    transition: opacity .2s ease;
+  }
+  .overlay.open{ opacity:1; pointer-events:auto; }
+
+  .admin-panel{
+    width:100%; max-width: 440px;
+    max-height: 82vh;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px;
+    display:flex; flex-direction:column;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.7);
+    transform: translateY(10px) scale(0.98);
+    transition: transform .2s ease;
+  }
+  .overlay.open .admin-panel{ transform: translateY(0) scale(1); }
+
+  .admin-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 14px;
+  }
+  .admin-head h2{
+    font-family:'Sora',sans-serif; font-size:18px; margin:0; font-weight:700;
+  }
+  .admin-add{
+    display:flex; flex-direction:column; gap:8px;
+    margin-bottom: 16px;
+  }
+  .admin-add textarea{
+    width:100%;
+    min-height: 74px;
+    resize: vertical;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family:'Inter',sans-serif;
+    font-size: 14px;
+    line-height:1.5;
+  }
+  .admin-add textarea:focus{ outline:none; border-color: rgba(139,92,246,0.6); }
+  .admin-add small{ color:var(--text-dim); font-size:12px; }
+  .add-btn{
+    align-self:flex-end;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border:none;
+    background: linear-gradient(90deg, var(--violet), var(--violet-2));
+    color:#fff;
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    transition: filter .15s ease;
+  }
+  .add-btn:hover{ filter: brightness(1.15); }
+
+  .admin-list{
+    overflow-y:auto;
+    display:flex; flex-direction:column; gap:8px;
+    padding-right: 4px;
+  }
+  .admin-list::-webkit-scrollbar{ width:6px; }
+  .admin-list::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.15); border-radius:4px; }
+
+  .admin-row{
+    display:flex; align-items:center; gap:10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .admin-row .avatar{ width:32px; height:32px; font-size:13px; }
+  .admin-row .name{ flex:1; font-size:14px; font-weight:600; font-family:'Sora',sans-serif; }
+  .del-btn{
+    width:26px;height:26px;
+    border-radius:8px;
+    border:none;
+    background: rgba(244,63,94,0.12);
+    color:#fb7185;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition: background .15s ease;
+  }
+  .del-btn:hover{ background: rgba(244,63,94,0.25); }
+  .admin-list .empty{ color:var(--text-dim); font-size:13px; text-align:center; padding: 10px 0; }
+
+  .admin-close{
+    margin-top:16px;
+    padding: 11px 0;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .admin-close:hover{ background: rgba(255,255,255,0.09); }
+
+  /* ---------- winner modal ---------- */
+  .winner-overlay{
+    position:fixed; inset:0;
+    background: rgba(6,4,14,0.78);
+    backdrop-filter: blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 60;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease;
+  }
+  .winner-overlay.open{ opacity:1; pointer-events:auto; }
+  .winner-card{
+    position:relative;
+    width: 100%; max-width: 360px;
+    background: linear-gradient(160deg, #241c3d, #1c1533);
+    border: 1px solid rgba(245,185,66,0.35);
+    border-radius: 24px;
+    padding: 34px 26px 26px;
+    text-align:center;
+    box-shadow: 0 0 60px rgba(245,185,66,0.25), 0 40px 80px -20px rgba(0,0,0,0.7);
+    overflow:hidden;
+    transform: scale(0.85);
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1);
+  }
+  .winner-overlay.open .winner-card{ transform: scale(1); }
+  .winner-label{
+    font-family:'Sora',sans-serif;
+    letter-spacing:3px;
+    font-size:12px;
+    color: var(--gold);
+    font-weight:700;
+    margin: 0 0 10px;
+  }
+  #winnerAvatar{
+    width:64px;height:64px;border-radius:50%;
+    margin: 0 auto 14px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:#1a1225;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  #winnerName{
+    font-family:'Sora',sans-serif;
+    font-size: 26px;
+    font-weight:800;
+    margin: 0 0 22px;
+    color:#fff;
+    word-break: break-word;
+  }
+  .winner-actions{ display:flex; gap:10px; }
+  .winner-actions button{
+    flex:1;
+    padding: 11px 0;
+    border-radius: 12px;
+    border:none;
+    cursor:pointer;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:13px;
+  }
+  #closeWinner{ background: rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--line); }
+  #closeWinner:hover{ background: rgba(255,255,255,0.14); }
+  #spinAgain{ background: linear-gradient(90deg, var(--gold), var(--gold-2)); color:#221407; }
+  #spinAgain:hover{ filter:brightness(1.08); }
+
+  .confetti{
+    position:absolute;
+    top:-10px;
+    border-radius:2px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(340px) rotate(540deg); opacity:0; }
+  }
+
+  /* ---------- elimination modal ---------- */
+  .elim-overlay{
+    position:fixed; inset:0;
+    background: rgba(6,4,14,0.78);
+    backdrop-filter: blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 60;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease;
+  }
+  .elim-overlay.open{ opacity:1; pointer-events:auto; }
+  .elim-card{
+    width:100%; max-width: 360px;
+    background: linear-gradient(160deg, #241c3d, #1c1533);
+    border: 1px solid rgba(139,92,246,0.35);
+    border-radius: 24px;
+    padding: 34px 26px 26px;
+    text-align:center;
+    box-shadow: 0 0 50px rgba(139,92,246,0.2), 0 40px 80px -20px rgba(0,0,0,0.7);
+    transform: scale(0.85);
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1);
+  }
+  .elim-overlay.open .elim-card{ transform: scale(1); }
+  .elim-label{
+    font-family:'Sora',sans-serif;
+    letter-spacing:3px;
+    font-size:12px;
+    color: #a99bef;
+    font-weight:700;
+    margin: 0 0 10px;
+  }
+  #elimAvatar{
+    width:60px;height:60px;border-radius:50%;
+    margin: 0 auto 14px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Sora',sans-serif; font-weight:800; font-size:22px; color:#1a1225;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    opacity: 0.75;
+    filter: grayscale(0.25);
+  }
+  #elimName{
+    font-family:'Sora',sans-serif;
+    font-size: 23px;
+    font-weight:800;
+    margin: 0 0 8px;
+    color:#e6e0fb;
+    word-break: break-word;
+  }
+  .elim-msg{
+    font-size: 14px;
+    color: var(--text-dim);
+    margin: 0 0 22px;
+    line-height:1.5;
+  }
+  .elim-msg b{ color: var(--gold); font-weight:700; }
+  #continueBtn{
+    width:100%;
+    padding: 12px 0;
+    border-radius: 12px;
+    border:none;
+    cursor:pointer;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    background: linear-gradient(90deg, var(--violet), var(--violet-2));
+    color:#fff;
+  }
+  #continueBtn:hover{ filter:brightness(1.1); }
+
+  .game-status{
+    margin-top: 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .reset-link{
+    background:none; border:none; cursor:pointer;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family:'Inter',sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding:0;
+  }
+  .reset-link:hover{ color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce){
+    .ring-mark, .app-header .dot, .confetti{ animation: none !important; }
+    .reel-track{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="app-header">
+    <div class="ring-mark"></div>
+    <h1>Omad Charxi</h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="soundBtn" title="Ovoz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="icon-btn" id="adminBtn" title="Admin panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="subtitle">Ishtirokchilar ro'yxatidan birini tasodifiy tanlash uchun charxni aylantiring</p>
+
+  <div class="reel-wrap">
+    <div class="reel-viewport" id="reelViewport">
+      <div class="reel-track" id="reelTrack"></div>
+      <div class="center-frame" id="centerFrame"></div>
+      <div class="arrow left"></div>
+      <div class="arrow right"></div>
+      <div class="empty-msg" id="emptyMsg" style="display:none;">Hozircha ishtirokchilar yo'q.<br>Admin panelga kirib qo'shing.</div>
+    </div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn">AYLANTIRISH</button>
+  <p class="hint" id="hint"></p>
+  <div class="game-status">
+    <button class="reset-link" id="resetLink">Yangi o'yin boshlash</button>
+  </div>
+
+  <!-- Admin overlay -->
+  <div class="overlay" id="adminOverlay">
+    <div class="admin-panel">
+      <div class="admin-head">
+        <h2>Admin panel</h2>
+        <button class="icon-btn" id="adminCloseX">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="admin-add">
+        <textarea id="bulkInput" placeholder="Ismlarni yozing (har birini alohida qatorga)&#10;Masalan:&#10;Jasy&#10;Sardorbek_dev&#10;Dilshod"></textarea>
+        <small>Har bir qator — alohida ishtirokchi</small>
+        <button class="add-btn" id="addBtn">Qo'shish</button>
+      </div>
+      <div class="admin-list" id="adminList"></div>
+      <button class="admin-close" id="adminCloseBtn">Yopish</button>
+    </div>
+  </div>
+
+  <!-- Winner modal -->
+  <div class="winner-overlay" id="winnerOverlay">
+    <div class="winner-card" id="winnerCard">
+      <div id="confettiLayer"></div>
+      <p class="winner-label">G'OLIB</p>
+      <div id="winnerAvatar"></div>
+      <h2 id="winnerName"></h2>
+      <div class="winner-actions">
+        <button id="closeWinner">Yopish</button>
+        <button id="spinAgain">Yangi o'yin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elimination modal -->
+  <div class="elim-overlay" id="elimOverlay">
+    <div class="elim-card">
+      <p class="elim-label">CHIQIB KETDI</p>
+      <div id="elimAvatar"></div>
+      <h2 id="elimName"></h2>
+      <p class="elim-msg" id="elimMsg"></p>
+      <button id="continueBtn">Davom etish</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const ITEM_H = 84;
+  const VISIBLE = 5;
+  const CENTER_ROW = 2;
+  const STORAGE_KEY = 'wheel-names-v1';
+
+  const gradients = [
+    ['#f5b942','#f2874b'],
+    ['#8b5cf6','#6d28d9'],
+    ['#2dd4bf','#0ea5a6'],
+    ['#f472b6','#db2777'],
+    ['#60a5fa','#2563eb'],
+    ['#a3e635','#65a30d'],
+    ['#fb923c','#ea580c'],
+    ['#c084fc','#9333ea'],
+  ];
+
+  let names = [];
+  let activeNames = [];
+  let spinning = false;
+  let soundOn = true;
+  let audioCtx = null;
+
+  const elimOverlay = document.getElementById('elimOverlay');
+  const resetLink = document.getElementById('resetLink');
+
+  const elimLines = [
+    "Bu safar omad boshqa tomonda bo'ldi, lekin <b>keyingi safar albatta yutasiz!</b>",
+    "Hozircha o'yindan chiqdingiz, ammo <b>navbatdagi o'yin sizniki bo'ladi!</b>",
+    "Bu gal boshqa birov omadli chiqdi. <b>Keyingi safar g'alaba siz tomonda!</b>",
+    "Charx bu safar boshqani tanladi. <b>Keyingisida sizga omad tilaymiz!</b>"
+  ];
+
+  const track = document.getElementById('reelTrack');
+  const viewport = document.getElementById('reelViewport');
+  const centerFrame = document.getElementById('centerFrame');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const spinBtn = document.getElementById('spinBtn');
+  const hint = document.getElementById('hint');
+  const adminList = document.getElementById('adminList');
+  const adminOverlay = document.getElementById('adminOverlay');
+  const winnerOverlay = document.getElementById('winnerOverlay');
+
+  function gradFor(i){
+    const g = gradients[i % gradients.length];
+    return `linear-gradient(135deg, ${g[0]}, ${g[1]})`;
+  }
+
+  function initials(name){
+    return (name.trim()[0] || '?').toUpperCase();
+  }
+
+  // ---------- persistence ----------
+  async function loadNames(){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if(res && res.value){
+        names = JSON.parse(res.value);
+        return;
+      }
+    }catch(e){ /* key not found or storage unavailable */ }
+    names = ['Jasy','haishokrpov','Minecraft Pro','Sardorbek_dev','Dilshod'];
+  }
+
+  async function saveNames(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(names), false);
+    }catch(e){ console.error('Saqlashda xatolik', e); }
+  }
+
+  // ---------- rendering ----------
+  function colorIndexOf(n){
+    const i = names.indexOf(n);
+    return i === -1 ? 0 : i;
+  }
+
+  function resetGame(){
+    activeNames = [...names];
+    centerFrame.classList.remove('win');
+    renderStaticReel();
+  }
+
+  function renderStaticReel(){
+    track.innerHTML = '';
+    track.style.transition = 'none';
+    track.style.transform = 'translateY(0px)';
+
+    if(activeNames.length === 0){
+      emptyMsg.style.display = 'flex';
+      centerFrame.style.display = 'none';
+      spinBtn.disabled = true;
+      hint.textContent = '';
+      return;
+    }
+    emptyMsg.style.display = 'none';
+    centerFrame.style.display = 'block';
+
+    // fill enough rows to cover the viewport at rest
+    const rows = [];
+    let i = 0;
+    while(rows.length < VISIBLE + 2){
+      rows.push(activeNames[i % activeNames.length]);
+      i++;
+    }
+    rows.forEach((n) => track.appendChild(buildItem(n, colorIndexOf(n))));
+
+    if(activeNames.length < 2){
+      spinBtn.disabled = true;
+      hint.textContent = activeNames.length === names.length
+        ? "Aylantirish uchun kamida 2 ta ishtirokchi kerak"
+        : `🏆 G'olib: ${activeNames[0] || ''}`;
+    } else if(activeNames.length < names.length){
+      spinBtn.disabled = false;
+      hint.textContent = `O'yinda ${activeNames.length} kishi qoldi`;
+    } else {
+      spinBtn.disabled = false;
+      hint.textContent = `${names.length} ta ishtirokchi tayyor`;
+    }
+  }
+
+  function buildItem(nameStr, colorIndex){
+    const div = document.createElement('div');
+    div.className = 'reel-item';
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    av.style.background = gradFor(colorIndex);
+    av.textContent = initials(nameStr);
+    const nm = document.createElement('div');
+    nm.className = 'name';
+    nm.textContent = nameStr;
+    const spark = document.createElement('div');
+    spark.className = 'spark';
+    spark.textContent = '✦';
+    div.appendChild(av); div.appendChild(nm); div.appendChild(spark);
+    return div;
+  }
+
+  function renderAdminList(){
+    adminList.innerHTML = '';
+    if(names.length === 0){
+      adminList.innerHTML = '<div class="empty">Ro\'yxat bo\'sh</div>';
+      return;
+    }
+    names.forEach((n, idx) => {
+      const row = document.createElement('div');
+      row.className = 'admin-row';
+      const av = document.createElement('div');
+      av.className = 'avatar';
+      av.style.background = gradFor(idx);
+      av.textContent = initials(n);
+      const nm = document.createElement('div');
+      nm.className = 'name';
+      nm.textContent = n;
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+      del.onclick = () => { names.splice(idx,1); saveNames(); renderAdminList(); resetGame(); };
+      row.appendChild(av); row.appendChild(nm); row.appendChild(del);
+      adminList.appendChild(row);
+    });
+  }
+
+  // ---------- sound ----------
+  function ensureAudio(){
+    if(!audioCtx){
+      try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+    }
+  }
+  function tick(freq){
+    if(!soundOn || !audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = freq || 740;
+    g.gain.value = 0.05;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
+    o.stop(audioCtx.currentTime + 0.07);
+  }
+
+  // ---------- spin logic ----------
+  // Each spin picks one participant from the current round to be eliminated.
+  // The game continues, round after round, until a single participant remains — that one is the winner.
+  function spin(){
+    if(spinning || activeNames.length < 2) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    centerFrame.classList.remove('win');
+    hint.textContent = 'Aylanmoqda...';
+    ensureAudio();
+
+    const pool = activeNames;
+    const pickIndex = Math.floor(Math.random() * pool.length);
+    const repeats = 9 + Math.floor(Math.random() * 3); // 9-11
+    const sequence = [];
+    for(let r = 0; r < repeats; r++){
+      for(let n = 0; n < pool.length; n++) sequence.push(n);
+    }
+    for(let n = 0; n <= pickIndex; n++) sequence.push(n);
+
+    // build track
+    track.style.transition = 'none';
+    track.innerHTML = '';
+    sequence.forEach((idx) => track.appendChild(buildItem(pool[idx], colorIndexOf(pool[idx]))));
+    track.style.transform = 'translateY(0px)';
+    // force reflow
+    void track.offsetHeight;
+
+    const L = sequence.length;
+    const offset = (L - 1) - CENTER_ROW;
+    const targetY = -(offset * ITEM_H);
+    const duration = 4.2 + Math.random()*0.6;
+
+    track.style.transition = `transform ${duration}s cubic-bezier(0.11, 0.68, 0.15, 1)`;
+    requestAnimationFrame(() => {
+      track.style.transform = `translateY(${targetY}px)`;
+    });
+
+    // ticking sound schedule (ease-out spaced ticks)
+    let elapsed = 0;
+    let gap = 55;
+    const totalMs = duration * 1000;
+    function scheduleTick(){
+      if(elapsed >= totalMs - 150) return;
+      tick(650 + Math.random()*80);
+      elapsed += gap;
+      gap = gap * 1.055;
+      setTimeout(scheduleTick, gap);
+    }
+    scheduleTick();
+
+    setTimeout(() => {
+      spinning = false;
+      centerFrame.classList.add('win');
+      tick(1000); // landing chime
+      setTimeout(()=>tick(1300), 90);
+
+      const eliminated = pool[pickIndex];
+      activeNames = pool.filter((_, i) => i !== pickIndex);
+
+      if(activeNames.length === 1){
+        // last one standing — declare the winner directly
+        renderStaticReel();
+        showWinner(activeNames[0], colorIndexOf(activeNames[0]));
+      } else {
+        showElimination(eliminated);
+      }
+    }, duration * 1000 + 80);
+  }
+
+  function showElimination(name){
+    document.getElementById('elimName').textContent = name;
+    const av = document.getElementById('elimAvatar');
+    av.style.background = gradFor(colorIndexOf(name));
+    av.textContent = initials(name);
+    document.getElementById('elimMsg').innerHTML = elimLines[Math.floor(Math.random()*elimLines.length)];
+    elimOverlay.classList.add('open');
+  }
+
+  function showWinner(name, colorIdx){
+    document.getElementById('winnerName').textContent = name;
+    const av = document.getElementById('winnerAvatar');
+    av.style.background = gradFor(colorIdx);
+    av.textContent = initials(name);
+    launchConfetti();
+    winnerOverlay.classList.add('open');
+  }
+
+  function launchConfetti(){
+    const layer = document.getElementById('confettiLayer');
+    layer.innerHTML = '';
+    const colors = ['#f5b942','#8b5cf6','#2dd4bf','#f472b6','#60a5fa'];
+    for(let i=0;i<28;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      const size = 5 + Math.random()*5;
+      c.style.width = size+'px';
+      c.style.height = (size*1.6)+'px';
+      c.style.left = (Math.random()*100)+'%';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (1.4 + Math.random()*1.2)+'s';
+      c.style.animationDelay = (Math.random()*0.3)+'s';
+      layer.appendChild(c);
+    }
+  }
+
+  // ---------- events ----------
+  spinBtn.addEventListener('click', spin);
+
+  document.getElementById('adminBtn').addEventListener('click', () => {
+    renderAdminList();
+    adminOverlay.classList.add('open');
+  });
+  document.getElementById('adminCloseBtn').addEventListener('click', () => adminOverlay.classList.remove('open'));
+  document.getElementById('adminCloseX').addEventListener('click', () => adminOverlay.classList.remove('open'));
+  adminOverlay.addEventListener('click', (e) => { if(e.target === adminOverlay) adminOverlay.classList.remove('open'); });
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const ta = document.getElementById('bulkInput');
+    const lines = ta.value.split('\n').map(s => s.trim()).filter(Boolean);
+    if(lines.length === 0) return;
+    names.push(...lines);
+    ta.value = '';
+    saveNames();
+    renderAdminList();
+    resetGame();
+  });
+
+  document.getElementById('closeWinner').addEventListener('click', () => winnerOverlay.classList.remove('open'));
+  document.getElementById('spinAgain').addEventListener('click', () => {
+    winnerOverlay.classList.remove('open');
+    resetGame();
+  });
+  winnerOverlay.addEventListener('click', (e) => { if(e.target === winnerOverlay) winnerOverlay.classList.remove('open'); });
+
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    elimOverlay.classList.remove('open');
+    renderStaticReel();
+  });
+  elimOverlay.addEventListener('click', (e) => { if(e.target === elimOverlay){ elimOverlay.classList.remove('open'); renderStaticReel(); } });
+
+  resetLink.addEventListener('click', resetGame);
+
+  const soundBtn = document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.classList.toggle('muted', soundOn);
+    ensureAudio();
+  });
+  soundBtn.classList.add('muted');
+
+  // ---------- init ----------
+  (async function init(){
+    await loadNames();
+    resetGame();
+  })();
+})();
+</script>
+</body>
+</html>
